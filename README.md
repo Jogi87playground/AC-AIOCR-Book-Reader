@@ -10,7 +10,7 @@ Strona / Website: https://www.aquariuscodex.com/aiocr-book-reader/
 
 Czyta skany książek i dokumentów (PDF i zdjęcia) i zamienia je na pliki do edycji lub tłumaczenia: Word, EPUB, HTML, Markdown, PDF, TXT i Excel. Odczyt odbywa się na Twoim komputerze, bez chmury. Interfejs jest po polsku, angielsku, rosyjsku i chińsku.
 
-**Gotowy program:** [instalator Windows na Chomikuj.pl](https://chomikuj.pl/dev.jogin87/AC+AIOCR+Book+Reader)
+**Gotowy program:** [pobierz z GitHuba](https://github.com/Jogi87playground/AC-AIOCR-Book-Reader/releases/latest) albo z [Chomikuj.pl](https://chomikuj.pl/dev.jogin87/AC+AIOCR+Book+Reader)
 
 **Uruchomienie z kodu (Windows, Python 3.12):** pobierz repozytorium i kliknij dwukrotnie `AC AIOCR Book Reader.bat`. Za pierwszym razem skrypt zainstaluje biblioteki. Słowniki polski i angielski są w folderze `tessdata`.
 
@@ -26,7 +26,7 @@ Pełny opis: [CZYTAJ.md](CZYTAJ.md)
 
 Reads scanned books and documents (PDF and images) and turns them into files you can edit or translate: Word, EPUB, HTML, Markdown, PDF, TXT and Excel. Recognition runs on your computer, with no cloud. The interface is in English, Polish, Russian and Chinese.
 
-**Ready-made app:** [Windows installer on Chomikuj.pl](https://chomikuj.pl/dev.jogin87/AC+AIOCR+Book+Reader)
+**Ready-made app:** [download from GitHub](https://github.com/Jogi87playground/AC-AIOCR-Book-Reader/releases/latest) or from [Chomikuj.pl](https://chomikuj.pl/dev.jogin87/AC+AIOCR+Book+Reader)
 
 **Run from source (Windows, Python 3.12):** download the repository and double-click `AC AIOCR Book Reader.bat`. The first run installs the libraries. Polish and English dictionaries are in `tessdata`.
 
