@@ -16,11 +16,11 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("AC AIOCR Book Reader Setup")]
-[assembly: AssemblyDescription("AC AIOCR Book Reader v2.2.0 — Multilingual Installer (EN/PL/RU/ZH)")]
+[assembly: AssemblyDescription("AC AIOCR Book Reader v2.2.1 — Multilingual Installer (EN/PL/RU/ZH)")]
 [assembly: AssemblyCompany("Aquarius Codex")]
 [assembly: AssemblyProduct("AC AIOCR Book Reader")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.2.1.0")]
+[assembly: AssemblyFileVersion("2.2.1.0")]
 
 namespace AquariusCodex.Setup
 {
@@ -94,7 +94,7 @@ namespace AquariusCodex.Setup
     internal static class InstallerEngine
     {
         public const string MagicTag = "ACBRSET2";
-        public const string AppVersion = "2.2.0";
+        public const string AppVersion = "2.2.1";
         public const string RegistryKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AC_AIOCR_Book_Reader";
 
         public static string DefaultInstallDir()
@@ -348,7 +348,7 @@ namespace AquariusCodex.Setup
             {
                 { "pl", new Dictionary<string, string>
                 {
-                    { "win", "Instalator — AC AIOCR Book Reader v2.2.0" },
+                    { "win", "Instalator — AC AIOCR Book Reader v2.2.1" },
                     { "sub", "Lokalny czytnik skanów PDF i książek (Tesseract + PP-OCRv6 · DOCX / EPUB 3 / PDF / HTML / MD)" },
                     { "dir", "📂 Folder docelowy instalacji:" },
                     { "browse", "Zmień..." },
@@ -364,7 +364,7 @@ namespace AquariusCodex.Setup
                     { "close", "Zakończ" },
                     { "unpack", "Rozpakowywanie ({0}%): {1}" },
                     { "done", "✅ Instalacja zakończona pomyślnie!" },
-                    { "done_box", "AC AIOCR Book Reader v2.2.0 został zainstalowany w:\n{0}" },
+                    { "done_box", "AC AIOCR Book Reader v2.2.1 został zainstalowany w:\n{0}" },
                     { "space", "Wymagane miejsce: ~225 MB · Wolne na dysku: {0}" },
                     { "tip_dir", "Wskaż folder instalacji (np. domyślny folder użytkownika lub katalog obok Aquarius Codex Politico / AC PRO)" },
                     { "tip_browse", "Wybierz inny folder docelowy na dysku" },
@@ -377,7 +377,7 @@ namespace AquariusCodex.Setup
                 }},
                 { "en", new Dictionary<string, string>
                 {
-                    { "win", "Setup — AC AIOCR Book Reader v2.2.0" },
+                    { "win", "Setup — AC AIOCR Book Reader v2.2.1" },
                     { "sub", "100% Local PDF Scan & Book Reader (Tesseract + PP-OCRv6 · DOCX / EPUB 3 / PDF / HTML / MD)" },
                     { "dir", "📂 Destination installation folder:" },
                     { "browse", "Browse..." },
@@ -393,7 +393,7 @@ namespace AquariusCodex.Setup
                     { "close", "Finish" },
                     { "unpack", "Extracting ({0}%): {1}" },
                     { "done", "✅ Installation completed successfully!" },
-                    { "done_box", "AC AIOCR Book Reader v2.2.0 has been installed to:\n{0}" },
+                    { "done_box", "AC AIOCR Book Reader v2.2.1 has been installed to:\n{0}" },
                     { "space", "Required space: ~225 MB · Free on drive: {0}" },
                     { "tip_dir", "Target installation path (default user folder or next to Aquarius Codex Politico / AC PRO Translator)" },
                     { "tip_browse", "Choose a custom destination folder on disk" },
@@ -406,7 +406,7 @@ namespace AquariusCodex.Setup
                 }},
                 { "ru", new Dictionary<string, string>
                 {
-                    { "win", "Установка — AC AIOCR Book Reader v2.2.0" },
+                    { "win", "Установка — AC AIOCR Book Reader v2.2.1" },
                     { "sub", "Локальное чтение сканов PDF и книг (Tesseract + PP-OCRv6 · DOCX / EPUB 3 / PDF / HTML / MD)" },
                     { "dir", "📂 Папка установки:" },
                     { "browse", "Обзор..." },
@@ -422,7 +422,7 @@ namespace AquariusCodex.Setup
                     { "close", "Готово" },
                     { "unpack", "Распаковка ({0}%): {1}" },
                     { "done", "✅ Установка успешно завершена!" },
-                    { "done_box", "AC AIOCR Book Reader v2.2.0 установлен в папку:\n{0}" },
+                    { "done_box", "AC AIOCR Book Reader v2.2.1 установлен в папку:\n{0}" },
                     { "space", "Требуется места: ~225 МБ · Свободно на диске: {0}" },
                     { "tip_dir", "Укажите папку установки (папка пользователя или рядом с Aquarius Codex Politico / AC PRO)" },
                     { "tip_browse", "Выбрать другую папку на диске" },
@@ -435,7 +435,7 @@ namespace AquariusCodex.Setup
                 }},
                 { "zh", new Dictionary<string, string>
                 {
-                    { "win", "安装向导 — AC AIOCR Book Reader v2.2.0" },
+                    { "win", "安装向导 — AC AIOCR Book Reader v2.2.1" },
                     { "sub", "100% 本地离线 PDF 扫描件与书籍识别阅读器 (Tesseract + PP-OCRv6 · DOCX / EPUB 3 / PDF / HTML / MD)" },
                     { "dir", "📂 目标安装文件夹：" },
                     { "browse", "浏览..." },
@@ -451,7 +451,7 @@ namespace AquariusCodex.Setup
                     { "close", "完成" },
                     { "unpack", "正在解压 ({0}%)：{1}" },
                     { "done", "✅ 安装已成功完成！" },
-                    { "done_box", "AC AIOCR Book Reader v2.2.0 已安装至：\n{0}" },
+                    { "done_box", "AC AIOCR Book Reader v2.2.1 已安装至：\n{0}" },
                     { "space", "所需空间：~225 MB · 磁盘可用空间：{0}" },
                     { "tip_dir", "选择安装目录（默认用户目录，或与 Aquarius Codex Politico / AC PRO 相邻的目录）" },
                     { "tip_browse", "浏览并选择磁盘上的自定义目标文件夹" },
@@ -511,7 +511,7 @@ namespace AquariusCodex.Setup
 
             Label lblTitle = new Label
             {
-                Text = "AC AIOCR BOOK READER  v2.2.0",
+                Text = "AC AIOCR BOOK READER  v2.2.1",
                 Font = new Font("Segoe UI", 14.5f, FontStyle.Bold),
                 ForeColor = Color.White,
                 Location = new Point(80, 14),

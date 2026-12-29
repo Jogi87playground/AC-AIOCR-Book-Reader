@@ -27,6 +27,7 @@ from typing import Any
 
 import book_reader as br
 import drugi_silnik as ds
+from komunikaty import kom
 
 POLITICO_FOLDER_NAMES = (
     "Aquarius Codex Politico",
@@ -61,14 +62,14 @@ def format_eta(seconds: float) -> str:
     """Formatuje przewidywany czas kolejki po polsku (np. '42 s', '14 min 20 s', '1 godz. 18 min')."""
     sec = max(0, int(round(seconds)))
     if sec <= 0:
-        return "0 s"
+        return kom("{s} s", s=0)
     if sec < 60:
-        return f"{sec} s"
+        return kom("{s} s", s=sec)
     if sec < 3600:
-        return f"{sec // 60} min {sec % 60:02d} s"
+        return kom("{m} min {s} s", m=sec // 60, s=f"{sec % 60:02d}")
     h = sec // 3600
     m = (sec % 3600) // 60
-    return f"{h} godz. {m:02d} min"
+    return kom("{h} godz. {m} min", h=h, m=f"{m:02d}")
 
 
 def _parse_simple_env(env_path: Path) -> dict[str, str]:
@@ -403,11 +404,11 @@ def read_politico_scans(
     br.check_language("pol")  # brak pliku jezyka to blad programu, a nie skanow
     p_dir = find_politico_dir(custom_path)
     if p_dir is None:
-        raise br.ReaderError("Nie znaleziono folderu Aquarius Codex Politico.")
+        raise br.ReaderError(kom("Nie znaleziono folderu Aquarius Codex Politico."))
 
     db_path, pdf_cache_dir, _ = _resolve_politico_paths(p_dir)
     if not db_path.is_file():
-        raise br.ReaderError(f"Brak bazy danych Politico: {db_path}")
+        raise br.ReaderError(kom("Brak bazy danych Politico: {path}", path=db_path))
 
     redact = _load_politico_redactor(p_dir)
     eff_workers = workers or br.default_workers()
@@ -479,28 +480,30 @@ def read_politico_scans(
         target_rows = todo[: max(1, limit)]
         total = len(target_rows)
         if not total:
-            log("✅ Brak oczekujących skanów w wybranym zakresie.")
-            on_eta("Brak oczekujących plików w kolejce")
+            log(kom("✅ Brak oczekujących skanów w wybranym zakresie."))
+            on_eta(kom("Brak oczekujących plików w kolejce"))
             return stats
 
         scope_lbl = {
-            "weak": "Tylko słabe (poniżej 90%)",
-            "all": "Wszystkie",
-            "retry_weak_tables": "Przeczytaj jeszcze raz słabe tabele (<75%)",
+            "weak": kom("Tylko słabe (poniżej 90%)"),
+            "all": kom("Wszystkie"),
+            "retry_weak_tables": kom("Przeczytaj jeszcze raz słabe tabele (<75%)"),
         }.get(scope, scope)
         log(
-            f"🏛️ Rozpoczynam czytanie {total} z {queue_total} skanów Politico "
-            f"(zakres: {scope_lbl}, tryb bezpiecznych kwot [?], wątki: {eff_workers})..."
+            kom(
+                "🏛️ Rozpoczynam czytanie {n} z {all} skanów Politico (zakres: {scope}, tryb bezpiecznych kwot [?], wątki: {workers})...",
+                n=total, all=queue_total, scope=scope_lbl, workers=eff_workers,
+            )
         )
 
-        log(f"⚙️ Silniki: Tesseract, {ds.status()}")
+        log(kom("⚙️ Silniki: Tesseract, {engine2}", engine2=ds.status()))
         recent_times: list[float] = []
         extra_tag = RETRY_CLEAN_TAG if scope == "retry_weak_tables" else ""
 
         for idx, r in enumerate(target_rows, start=1):
             if stop_ev.is_set():
                 stats["paused"] = True
-                log("⏹ Zatrzymano czytanie skanów Politico na życzenie użytkownika.")
+                log(kom("⏹ Zatrzymano czytanie skanów Politico na życzenie użytkownika."))
                 break
 
             file_dir = pdf_cache_dir / "gmina" / str(r["unit_id"])
@@ -510,7 +513,7 @@ def read_politico_scans(
                 continue
 
             t_file0 = time.perf_counter()
-            eta_hint = f" · Kolejka: {stats['eta_text']}" if stats["eta_text"] else ""
+            eta_hint = kom(" · Kolejka: {eta}", eta=stats["eta_text"]) if stats["eta_text"] else ""
             prog(idx - 1, total, f"[{idx}/{total}] {r['unit_name']}: {r['local_name']}{eta_hint}")
             if (r["pages"] or 1) > MAX_PAGES:
                 _mark_unreadable(conn, r, extra_tag)
@@ -523,19 +526,21 @@ def read_politico_scans(
                     _mark_unreadable(conn, r, extra_tag)
                     conn.commit()
                     stats["unreadable"] += 1
-                    log(f"🟨 [{idx}/{total}] {r['local_name']} — plik uszkodzony albo z hasłem")
+                    log(kom("🟨 [{i}/{n}] {name} — plik uszkodzony albo z hasłem", name=r["local_name"], i=idx, n=total))
                     continue
                 pages = br.read_document(file_path, workers=eff_workers, cache=br.CACHE, stop=stop_ev)
                 text = br.plain_text(pages, only_sure_numbers=True)
                 q = br.quality(pages)
             except (BrokenProcessPool, MemoryError) as exc:
-                raise br.ReaderError("Zabrakło pamięci albo proces odczytu został przerwany. Zatrzymałem czytanie, wpis tego skanu w bazie jest bez zmian.") from exc
+                raise br.ReaderError(
+                    kom("Zabrakło pamięci albo proces odczytu został przerwany. Zatrzymałem czytanie, wpis tego skanu w bazie jest bez zmian.")
+                ) from exc
             except Exception as exc:  # noqa: BLE001
                 if stop_ev.is_set():
                     stats["paused"] = True
                     break
                 stats["errors"] += 1  # awaria odczytu nie mowi nic o skanie: wpis w bazie zostaje bez zmian
-                log(f"⚠️ [{idx}/{total}] {r['local_name']} — błąd odczytu, wpis w bazie bez zmian: {exc}")
+                log(kom("⚠️ [{i}/{n}] {name} — błąd odczytu, wpis w bazie bez zmian: {exc}", name=r["local_name"], i=idx, n=total, exc=exc))
                 continue
 
             sure = int(q["words"]) - int(q.get("unsure", 0))
@@ -553,21 +558,23 @@ def read_politico_scans(
                     _keep_earlier(conn, r, keep_note, text)
                     stats["kept_old"] += 1
                     log(
-                        f"🛡️ [{idx}/{total}] {r['local_name']} — nowy odczyt słabszy "
-                        f"({like_pct}% vs {old_pct}%), {KEEP_EARLIER_TAG}"
+                        kom(
+                            "🛡️ [{i}/{n}] {name} — nowy odczyt słabszy ({new}% vs {old}%), zachowano wcześniejszy tekst",
+                            name=r["local_name"], i=idx, n=total, new=like_pct, old=old_pct,
+                        )
                     )
                 else:
                     clean_txt = redact(text)[:MAX_TEXT_CHARS]
                     note = f"{READER_MARK}, pewnych słów {new_pct}%{tag_suffix}"
                     conn.execute("UPDATE gov_files SET status = 'TEKST', text = ?, note = ? WHERE id = ?", (clean_txt, note, r["id"]))
                     stats["read"] += 1
-                    log(f"✅ [{idx}/{total}] {r['local_name']} — odczytano ({q['pages']} str., pewnych słów {new_pct}%)")
+                    log(kom("✅ [{i}/{n}] {name} — odczytano ({pages} str., pewnych słów {pct}%)", name=r["local_name"], i=idx, n=total, pages=q["pages"], pct=new_pct))
             else:
                 _mark_unreadable(conn, r, extra_tag)
                 stats["unreadable"] += 1
                 log(
-                    f"🟨 [{idx}/{total}] {r['local_name']} — nieczytelny (mapa/pismo ręczne)"
-                    + (", wcześniejszy tekst zachowany" if r["status"] == "TEKST" else "")
+                    kom("🟨 [{i}/{n}] {name} — nieczytelny (mapa/pismo ręczne)", name=r["local_name"], i=idx, n=total)
+                    + (kom(", wcześniejszy tekst zachowany") if r["status"] == "TEKST" else "")
                 )
             conn.commit()
 
@@ -579,13 +586,15 @@ def read_politico_scans(
             stats["eta_queue_sec"] = round(eta_sec, 1)
             if rem_queue > 0:
                 eta_fmt = format_eta(eta_sec)
-                stats["eta_text"] = f"~{eta_fmt} (pozostało w kolejce: {rem_queue}, śr. {avg_sec:.1f} s/plik z ost. {len(recent_times)})"
+                stats["eta_text"] = kom(
+                    "~{eta} (pozostało w kolejce: {left}, śr. {avg} s/plik z ost. {last})", eta=eta_fmt, left=rem_queue, avg=f"{avg_sec:.1f}", last=len(recent_times)
+                )
                 on_eta(stats["eta_text"])
-                prog(idx, total, f"Przetworzono {idx}/{total} · Cała kolejka ({rem_queue}): ~{eta_fmt}")
+                prog(idx, total, kom("Przetworzono {i}/{n} · Cała kolejka ({left}): ~{eta}", i=idx, n=total, left=rem_queue, eta=eta_fmt))
             else:
-                stats["eta_text"] = "0 s (kolejka ukończona)"
+                stats["eta_text"] = kom("0 s (kolejka ukończona)")
                 on_eta(stats["eta_text"])
-                prog(idx, total, f"Przetworzono {idx} z {total}")
+                prog(idx, total, kom("Przetworzono {i} z {n}", i=idx, n=total))
 
         # Jezeli mamy dostep do modulu gov_scan w Politico, przeliczamy indeksy kwot/firm dla dotknietych jednostek
         if stats["read"] and (p_dir / "src" / "aquarius_politico" / "gov_scan.py").is_file():
@@ -596,7 +605,7 @@ def read_politico_scans(
                 for uid in touched_units:
                     gs.scan_unit(conn, uid)
                 conn.commit()
-                log("🔍 Zaktualizowano indeks kwot, wykonawców i terminów w bazie Politico.")
+                log(kom("🔍 Zaktualizowano indeks kwot, wykonawców i terminów w bazie Politico."))
             except Exception:
                 pass
 
@@ -626,11 +635,11 @@ def read_politico_office(
 
     p_dir = find_politico_dir(custom_path)
     if p_dir is None:
-        raise br.ReaderError("Nie znaleziono folderu Aquarius Codex Politico.")
+        raise br.ReaderError(kom("Nie znaleziono folderu Aquarius Codex Politico."))
 
     db_path, pdf_cache_dir, _ = _resolve_politico_paths(p_dir)
     if not db_path.is_file():
-        raise br.ReaderError(f"Brak bazy danych Politico: {db_path}")
+        raise br.ReaderError(kom("Brak bazy danych Politico: {path}", path=db_path))
 
     redact = _load_politico_redactor(p_dir)
     conn = sqlite3.connect(str(db_path), timeout=30.0)
@@ -667,11 +676,11 @@ def read_politico_office(
         target_rows = todo[: max(1, limit)]
         total = len(target_rows)
         if not total:
-            log("✅ Brak oczekujących plików Office (.doc/.xls/.rtf) w bazie Politico.")
-            on_eta("Brak oczekujących plików Office")
+            log(kom("✅ Brak oczekujących plików Office (.doc/.xls/.rtf) w bazie Politico."))
+            on_eta(kom("Brak oczekujących plików Office"))
             return stats
 
-        log(f"📄 Rozpoczynam odczyt {total} z {queue_total} plików Office z bazy Politico (bez OCR)...")
+        log(kom("📄 Rozpoczynam odczyt {n} z {all} plików Office z bazy Politico (bez OCR)...", n=total, all=queue_total))
         no_ole_converter = False
         converter_warned = False
         recent_times: list[float] = []
@@ -679,7 +688,7 @@ def read_politico_office(
         for idx, r in enumerate(target_rows, start=1):
             if stop_ev.is_set():
                 stats["paused"] = True
-                log("⏹ Zatrzymano odczyt plików Office na życzenie użytkownika.")
+                log(kom("⏹ Zatrzymano odczyt plików Office na życzenie użytkownika."))
                 break
 
             file_path = pdf_cache_dir / "gmina" / str(r["unit_id"]) / r["local_name"]
@@ -697,12 +706,12 @@ def read_politico_office(
                 raw_txt = ofr.office_text(file_path)
             except Exception as exc:  # noqa: BLE001
                 msg_exc = str(exc)
-                if "zainstaluj darmowy pakiet LibreOffice" in msg_exc or "wymaga zainstalowanego programu LibreOffice" in msg_exc:
+                if getattr(exc, "no_converter", False) or "zainstaluj darmowy pakiet LibreOffice" in msg_exc or "wymaga zainstalowanego programu LibreOffice" in msg_exc:
                     no_ole_converter = True
                     stats["skipped_no_converter"] += 1
                     if not converter_warned:
                         converter_warned = True
-                        warn_txt = (
+                        warn_txt = kom(
                             "⚠️ Brak programu LibreOffice oraz Microsoft Word/Excel — nie można otworzyć starych plików "
                             "binarnych (.doc/.xls). Zainstaluj LibreOffice; wpisy tych plików w bazie pozostawiono bez zmian."
                         )
@@ -710,13 +719,13 @@ def read_politico_office(
                         log(warn_txt)
                     continue
                 stats["errors"] += 1
-                log(f"⚠️ [{idx}/{total}] {r['local_name']} — błąd odczytu pliku Office, wpis bez zmian: {exc}")
+                log(kom("⚠️ [{i}/{n}] {name} — błąd odczytu pliku Office, wpis bez zmian: {exc}", name=r["local_name"], i=idx, n=total, exc=exc))
                 continue
 
             clean_txt = redact(raw_txt).strip()[:MAX_TEXT_CHARS]
             if not clean_txt:
                 stats["errors"] += 1
-                log(f"🟨 [{idx}/{total}] {r['local_name']} — plik Office nie zawiera tekstu, wpis w bazie bez zmian")
+                log(kom("🟨 [{i}/{n}] {name} — plik Office nie zawiera tekstu, wpis w bazie bez zmian", name=r["local_name"], i=idx, n=total))
                 continue
 
             conn.execute(
@@ -725,7 +734,7 @@ def read_politico_office(
             )
             conn.commit()
             stats["read"] += 1
-            log(f"✅ [{idx}/{total}] {r['local_name']} — odczytano z pliku Office ({len(clean_txt)} zn.)")
+            log(kom("✅ [{i}/{n}] {name} — odczytano z pliku Office ({chars} zn.)", name=r["local_name"], i=idx, n=total, chars=len(clean_txt)))
 
             dt = max(0.01, time.perf_counter() - t0)
             recent_times = [*recent_times[-9:], dt]
@@ -733,11 +742,11 @@ def read_politico_office(
             if rem > 0:
                 avg_s = sum(recent_times) / len(recent_times)
                 eta_str = format_eta(avg_s * rem)
-                on_eta(f"~{eta_str} (pozostało plików Office: {rem})")
-                prog(idx, total, f"Pliki Office {idx}/{total} · Pozostało ({rem}): ~{eta_str}")
+                on_eta(kom("~{eta} (pozostało plików Office: {n})", eta=eta_str, n=rem))
+                prog(idx, total, kom("Pliki Office {i}/{n} · Pozostało ({left}): ~{eta}", i=idx, n=total, left=rem, eta=eta_str))
             else:
-                on_eta("0 s (pliki Office odczytane)")
-                prog(idx, total, f"Pliki Office: {idx} z {total}")
+                on_eta(kom("0 s (pliki Office odczytane)"))
+                prog(idx, total, kom("Pliki Office: {i} z {n}", i=idx, n=total))
 
         if stats["read"] and (p_dir / "src" / "aquarius_politico" / "gov_scan.py").is_file():
             try:
@@ -746,7 +755,7 @@ def read_politico_office(
                 for uid in sorted({int(r["unit_id"]) for r in target_rows}):
                     gs.scan_unit(conn, uid)
                 conn.commit()
-                log("🔍 Zaktualizowano indeks kwot, wykonawców i terminów w bazie Politico.")
+                log(kom("🔍 Zaktualizowano indeks kwot, wykonawców i terminów w bazie Politico."))
             except Exception:
                 pass
 
@@ -760,10 +769,10 @@ def launch_politico(custom_path: str | Path | None = None) -> dict[str, Any]:
     """Uruchamia Aquarius Codex Politico (plik .exe lub skrypt startowy)."""
     p_dir = find_politico_dir(custom_path)
     if p_dir is None:
-        return {"ok": False, "error": "Nie znaleziono folderu Aquarius Codex Politico."}
+        return {"ok": False, "error": kom("Nie znaleziono folderu Aquarius Codex Politico.")}
     _, _, exe_path = _resolve_politico_paths(p_dir)
     if exe_path is None:
-        return {"ok": False, "error": f"W folderze {p_dir} nie znaleziono pliku AquariusCodexPolitico.exe ani Start_Politico.bat."}
+        return {"ok": False, "error": kom("W folderze {dir} nie znaleziono pliku AquariusCodexPolitico.exe ani Start_Politico.bat.", dir=p_dir)}
     try:
         if sys.platform == "win32":
             os.startfile(str(exe_path))  # type: ignore[attr-defined]

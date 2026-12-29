@@ -55,7 +55,7 @@ New-Item -ItemType Directory -Path (Join-Path $PackDir "licenses") -Force | Out-
 Copy-Item (Join-Path $Root "licenses\*.txt") (Join-Path $PackDir "licenses") -Force
 
 # 3. Moduly Python dla bezposredniego, szybkiego importu z Aquarius Codex Politico / AC PRO
-foreach ($mod in @("book_reader.py", "book_exporter.py", "drugi_silnik.py", "office_reader.py", "politico_bridge.py", "translator_bridge.py", "PLAN_ROZBUDOWY.md", "CZYTAJ.md")) {
+foreach ($mod in @("book_reader.py", "book_exporter.py", "drugi_silnik.py", "komunikaty.py", "office_reader.py", "politico_bridge.py", "translator_bridge.py", "PLAN_ROZBUDOWY.md", "CZYTAJ.md")) {
     $srcMod = Join-Path $Root $mod
     if (Test-Path $srcMod) {
         Copy-Item $srcMod (Join-Path $PackDir $mod) -Force

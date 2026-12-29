@@ -37,6 +37,7 @@ import book_reader as br
 import drugi_silnik as ds
 import politico_bridge as pb
 import translator_bridge as tb
+from komunikaty import kom, set_language
 from ui_assets import (
     BOOK_READER_ICON_SVG,
     DEFAULT_UI_LANG,
@@ -46,6 +47,12 @@ from ui_assets import (
     load_lang_pack,
     normalize_ui_lang,
 )
+
+
+def _fmt_names(formats: Any) -> str:
+    """Nazwy formatów do dziennika. Klucze "przeszukiwalny" i "czytelny" to nazwy wewnętrzne, reszta to rozszerzenia plików."""
+    names = {"przeszukiwalny": kom("przeszukiwalny"), "czytelny": kom("czytelny"), "tekst": "txt", "tabele_xlsx": "xlsx"}
+    return ", ".join(names.get(f, f) for f in formats)
 
 
 # ============================================================ NATYWNE DIALOGI WIN32 (64-BIT SAFE, ZERO TCL/TK)
@@ -202,6 +209,7 @@ class ReaderController:
         self.ui_lang = DEFAULT_UI_LANG
         self.ui_lang_saved = False
         self._load_saved_ui_lang()
+        set_language(self.ui_lang)
         self.stage = self.tr_ui("stage_ready", default="Gotowy · 0%")
 
         if initial_paths:
@@ -226,6 +234,7 @@ class ReaderController:
         norm = normalize_ui_lang(code)
         with self.lock:
             self.ui_lang = norm
+            set_language(norm)
             self.ui_lang_saved = True
             was_busy = self.busy
             cur_pct = self.pct
@@ -360,16 +369,18 @@ class ReaderController:
         custom_out = str(cfg.get("out_dir") or "").strip()
         cover_path = str(cfg.get("cover_path") or "").strip() or None
 
-        mode_lbl = "📚 Książka" if book_mode else ("🏛️ Politico" if only_sure_numbers else "📄 Dokument")
-        self.log(f"▶ Start przetwarzania {len(items)} plik(ów) | {mode_lbl} | Język: {lang} | Formaty: {', '.join(formats)}")
+        mode_lbl = kom("📚 Książka") if book_mode else ("🏛️ Politico" if only_sure_numbers else kom("📄 Dokument"))
+        self.log(
+            kom("▶ Start przetwarzania {n} plik(ów) | {mode} | Język: {lang} | Formaty: {formats}", n=len(items), mode=mode_lbl, lang=lang, formats=_fmt_names(formats))
+        )
 
-        self.log(f"⚙️ Silniki: Tesseract, {ds.status()}")
+        self.log(kom("⚙️ Silniki: Tesseract, {engine2}", engine2=ds.status()))
         ok_cnt = 0
         recent_times: list[float] = []
         try:
             for idx, it in enumerate(items):
                 if self.stop_ev.is_set():
-                    self.log("⏹ Przerwano kolejkę na życzenie użytkownika.")
+                    self.log(kom("⏹ Przerwano kolejkę na życzenie użytkownika."))
                     break
 
                 t_item0 = time.perf_counter()
@@ -382,7 +393,7 @@ class ReaderController:
                     target_dir = src.parent
 
                 self._update_item(it["path"], status="running", note=self.tr_ui("q_note_reading", default="czytam..."), note_kind="reading")
-                self.log(f"[{idx + 1}/{len(items)}] Czytam: {src.name}...")
+                self.log(kom("[{i}/{n}] Czytam: {name}...", i=idx + 1, n=len(items), name=src.name))
 
                 def on_page(done_p: int, total_p: int, _i: int = idx, _name: str = src.name, _path: str = it["path"]) -> None:
                     frac = (_i + done_p / max(1, total_p)) / max(1, len(items))
@@ -438,14 +449,16 @@ class ReaderController:
 
                     sum_info = ""
                     if q.get("sum_checks"):
-                        sum_info = f" | Sumy tabel: {q['sum_checks'] - q['sum_mismatches']}/{q['sum_checks']} zgodnych"
+                        sum_info = kom(" | Sumy tabel: {ok}/{n} zgodnych", ok=q["sum_checks"] - q["sum_mismatches"], n=q["sum_checks"])
                     self.log(
-                        f"✅ {src.name} → zapisano ({', '.join(written.keys())}) w {target_dir} | "
-                        f"Stron: {q['pages']}, żółtych słów: {q['unsure']}{sum_info}"
+                        kom(
+                            "✅ {name} → zapisano ({formats}) w {dir} | Stron: {pages}, żółtych słów: {unsure}{sums}",
+                            name=src.name, formats=_fmt_names(written), dir=target_dir, pages=q["pages"], unsure=q["unsure"], sums=sum_info,
+                        )
                     )
                 except Exception as exc:  # noqa: BLE001
                     self._update_item(it["path"], status="error", note=self.tr_ui("q_note_error", default="błąd"), note_kind="error")
-                    self.log(f"❌ BŁĄD ({src.name}): {exc}")
+                    self.log(kom("❌ BŁĄD ({name}): {exc}", name=src.name, exc=exc))
 
                 dt_item = max(0.01, time.perf_counter() - t_item0)
                 recent_times = [*recent_times[-9:], dt_item]
@@ -453,7 +466,7 @@ class ReaderController:
                 avg_item = sum(recent_times) / len(recent_times)
                 with self.lock:
                     if rem_items > 0:
-                        self.eta_text = f"~{pb.format_eta(avg_item * rem_items)} (pozostało: {rem_items}, z ost. {len(recent_times)})"
+                        self.eta_text = kom("~{eta} (pozostało: {n}, z ost. {last})", eta=pb.format_eta(avg_item * rem_items), n=rem_items, last=len(recent_times))
                     else:
                         self.eta_text = ""
         finally:
@@ -552,8 +565,8 @@ class ReaderController:
             self.busy = True
             self.stop_ev.clear()
             self.pct = 2
-            self.eta_text = "obliczanie z ostatnich 10 plików..."
-            self.stage = "Łączenie z bazą Politico..."
+            self.eta_text = kom("obliczanie z ostatnich 10 plików...")
+            self.stage = kom("Łączenie z bazą Politico...")
 
         def run() -> None:
             try:
@@ -568,18 +581,20 @@ class ReaderController:
                     progress_cb=lambda d, t, s: self._set_prog(int(100 * d / max(1, t)), s),
                     eta_cb=self._set_eta,
                 )
-                kept_info = f", zachowano wcześniejszych {stats.get('kept_old', 0)}" if stats.get("kept_old") else ""
+                kept_info = kom(", zachowano wcześniejszych {n}", n=stats["kept_old"]) if stats.get("kept_old") else ""
                 self.log(
-                    f"🏛️ Zakończono sesję Politico: odczytano {stats['read']}{kept_info}, "
-                    f"nieczytelnych {stats['unreadable']}, błędów odczytu {stats['errors']}, pozostało {stats['left']}."
+                    kom(
+                        "🏛️ Zakończono sesję Politico: odczytano {read}{kept}, nieczytelnych {unreadable}, błędów odczytu {errors}, pozostało {left}.",
+                        read=stats["read"], kept=kept_info, unreadable=stats["unreadable"], errors=stats["errors"], left=stats["left"],
+                    )
                 )
             except Exception as exc:  # noqa: BLE001
-                self.log(f"❌ Błąd integracji Politico: {exc}")
+                self.log(kom("❌ Błąd integracji Politico: {exc}", exc=exc))
             finally:
                 with self.lock:
                     self.busy = False
                     self.pct = 100
-                    self.stage = "Politico: zakończono"
+                    self.stage = kom("Politico: zakończono")
 
         threading.Thread(target=run, daemon=True).start()
         return {"ok": True}
@@ -596,8 +611,8 @@ class ReaderController:
             self.busy = True
             self.stop_ev.clear()
             self.pct = 2
-            self.eta_text = "odczyt plików Office..."
-            self.stage = "Łączenie z bazą Politico (pliki Office)..."
+            self.eta_text = kom("odczyt plików Office...")
+            self.stage = kom("Łączenie z bazą Politico (pliki Office)...")
 
         def run() -> None:
             try:
@@ -610,18 +625,20 @@ class ReaderController:
                     progress_cb=lambda d, t, s: self._set_prog(int(100 * d / max(1, t)), s),
                     eta_cb=self._set_eta,
                 )
-                skip_info = f", bez konwertera {stats['skipped_no_converter']}" if stats.get("skipped_no_converter") else ""
+                skip_info = kom(", bez konwertera {n}", n=stats["skipped_no_converter"]) if stats.get("skipped_no_converter") else ""
                 self.log(
-                    f"📄 Zakończono odczyt plików Office: odczytano {stats['read']}{skip_info}, "
-                    f"błędów {stats['errors']}, pozostało {stats['left']}."
+                    kom(
+                        "📄 Zakończono odczyt plików Office: odczytano {read}{skipped}, błędów {errors}, pozostało {left}.",
+                        read=stats["read"], skipped=skip_info, errors=stats["errors"], left=stats["left"],
+                    )
                 )
             except Exception as exc:  # noqa: BLE001
-                self.log(f"❌ Błąd odczytu plików Office Politico: {exc}")
+                self.log(kom("❌ Błąd odczytu plików Office Politico: {exc}", exc=exc))
             finally:
                 with self.lock:
                     self.busy = False
                     self.pct = 100
-                    self.stage = "Politico Office: zakończono"
+                    self.stage = kom("Politico Office: zakończono")
 
         threading.Thread(target=run, daemon=True).start()
         return {"ok": True}
@@ -886,15 +903,15 @@ def _make_handler(ctrl: ReaderController) -> type[BaseHTTPRequestHandler]:
                         files_to_send.extend(tb.pick_best_files_for_translation(w_mem[src_p]))
                 res = tb.launch_book_translator(files=files_to_send, custom_path=custom_p)
                 if res.get("ok"):
-                    names = ", ".join(Path(f).name for f in res.get("files", ())) or "pusta kolejka"
-                    ctrl.log(f"🌐 Przekazano do AC PRO - Hybrid AI Book Translator: {names}")
+                    names = ", ".join(Path(f).name for f in res.get("files", ())) or kom("pusta kolejka")
+                    ctrl.log(kom("🌐 Przekazano do AC PRO - Hybrid AI Book Translator: {names}", names=names))
                 self._send_json(res)
                 return
 
             if path == "/api/translator/launch_aiocr":
                 res = tb.launch_aiocr_illustrations(body.get("path") or None)
                 if res.get("ok"):
-                    ctrl.log("🖼️ Uruchomiono AIOCR Translator (tłumaczenie napisów na ilustracjach).")
+                    ctrl.log(kom("🖼️ Uruchomiono AIOCR Translator (tłumaczenie napisów na ilustracjach)."))
                 self._send_json(res)
                 return
 

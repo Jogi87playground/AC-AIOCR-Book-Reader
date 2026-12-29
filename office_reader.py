@@ -28,14 +28,18 @@ from typing import Any
 import xml.etree.ElementTree as ET
 import zipfile
 
+from komunikaty import kom
+
 OFFICE_EXTS = (".doc", ".docx", ".rtf", ".xls", ".xlsx")
 _OLE2_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 
 
-def _reader_error(msg: str) -> RuntimeError:
+def _reader_error(msg: str, *, no_converter: bool = False) -> RuntimeError:
     import book_reader as br
 
-    return br.ReaderError(msg)
+    exc = br.ReaderError(msg)
+    exc.no_converter = no_converter  # type: ignore[attr-defined]  # brak LibreOffice / MS Office na tym komputerze
+    return exc
 
 
 def find_soffice() -> str | None:
@@ -55,12 +59,12 @@ def sniff_office_format(path: str | Path) -> str:
     """Rozpoznaje prawdziwy format pliku biurowego po pierwszych bajtach (niezaleznie od rozszerzenia .doc/.xls)."""
     p = Path(path)
     if not p.is_file():
-        raise _reader_error(f"Plik nie istnieje: {p}")
+        raise _reader_error(kom("Plik nie istnieje: {path}", path=p))
     try:
         with p.open("rb") as fh:
             head = fh.read(2048)
     except OSError as exc:
-        raise _reader_error(f"Nie mogę odczytać pliku {p.name}: {exc}") from exc
+        raise _reader_error(kom("Nie mogę odczytać pliku {name}: {exc}", name=p.name, exc=exc)) from exc
 
     if not head:
         return "empty"
@@ -105,7 +109,7 @@ def sniff_office_format(path: str | Path) -> str:
     if b"\x00" not in head[:512]:
         return "plain"
 
-    raise _reader_error(f"Nieznany lub uszkodzony format pliku biurowego: {p.name}")
+    raise _reader_error(kom("Nieznany lub uszkodzony format pliku biurowego: {name}", name=p.name))
 
 
 # ============================================================ PARSERY NATYWNE (0 ZALEZNOSCI, <10 MS)
@@ -411,7 +415,7 @@ def _convert_via_soffice(src: Path, target_ext: str, timeout_sec: int = 60) -> s
                 check=False,
             )
         except subprocess.TimeoutExpired as exc:
-            raise _reader_error(f"Przekroczono limit {timeout_sec} s podczas konwersji pliku {src.name} w LibreOffice.") from exc
+            raise _reader_error(kom("Przekroczono limit {s} s podczas konwersji pliku {name} w LibreOffice.", s=timeout_sec, name=src.name)) from exc
 
         out_file = tmp_dir / f"input.{target_ext}"
         if not out_file.is_file():
@@ -462,7 +466,7 @@ def _convert_via_ms_com(src: Path, kind: str, timeout_sec: int = 60) -> str | No
                 check=False,
             )
         except subprocess.TimeoutExpired as exc:
-            raise _reader_error(f"Przekroczono limit {timeout_sec} s podczas odczytu COM pliku {src.name}.") from exc
+            raise _reader_error(kom("Przekroczono limit {s} s podczas odczytu COM pliku {name}.", s=timeout_sec, name=src.name)) from exc
 
         if proc.returncode != 0 or not work_out.is_file():
             return None
@@ -502,7 +506,7 @@ def office_text(path: str | Path, *, timeout_sec: int = 60) -> str:
         via_lo = _convert_via_soffice(src, "docx", timeout_sec=timeout_sec)
         if via_lo is not None:
             return via_lo
-        raise _reader_error("Plik OpenDocument wymaga zainstalowanego programu LibreOffice.")
+        raise _reader_error(kom("Plik OpenDocument wymaga zainstalowanego programu LibreOffice."), no_converter=True)
 
     # Stary binarny format OLE2 (.doc lub .xls): 1) LibreOffice -> 2) Word/Excel COM -> 3) czytelny komunikat
     target_ext = "xlsx" if kind == "ole_xls" else "docx"
@@ -515,8 +519,11 @@ def office_text(path: str | Path, *, timeout_sec: int = 60) -> str:
         return via_com
 
     raise _reader_error(
-        f"Nie można otworzyć starego pliku binarnego {src.name}: zainstaluj darmowy pakiet LibreOffice "
-        "albo Microsoft Office (Word/Excel)."
+        kom(
+            "Nie można otworzyć starego pliku binarnego {name}: zainstaluj darmowy pakiet LibreOffice albo Microsoft Office (Word/Excel).",
+            name=src.name,
+        ),
+        no_converter=True,
     )
 
 

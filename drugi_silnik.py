@@ -23,6 +23,8 @@ from typing import Any
 
 import numpy as np
 
+from komunikaty import kom
+
 MODEL = "PP-OCRv6_rec_small.onnx"
 HEIGHT = 48
 NAME = "PP-OCRv6"
@@ -83,7 +85,11 @@ def available() -> bool:
 
 def status() -> str:
     """Jedno zdanie do logu: czy silnik dziala, a jezeli nie, to dlaczego."""
-    return f"drugi silnik {NAME}: działa" if available() else f"drugi silnik {NAME}: nie działa ({_load()['why']})"
+    if available():
+        return kom("drugi silnik {name}: działa", name=NAME)
+    why = _load()["why"]
+    why = {"wyłączony": kom("wyłączony"), "brak modelu": kom("brak modelu")}.get(why, why)
+    return kom("drugi silnik {name}: nie działa ({why})", name=NAME, why=why)
 
 
 def _fit(crop: np.ndarray) -> np.ndarray:

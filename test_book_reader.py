@@ -7,6 +7,7 @@ import re
 import sqlite3
 import zipfile
 from concurrent.futures.process import BrokenProcessPool
+from pathlib import Path
 
 import numpy as np
 import pymupdf
@@ -14,6 +15,7 @@ import pytest
 
 import book_exporter as be
 import book_reader as br
+import komunikaty
 import politico_bridge as pb
 
 FONT = pymupdf.Font("helv")
@@ -1215,7 +1217,7 @@ def test_four_ui_languages_and_hud_tooltips_in_lang_dir(tmp_path, monkeypatch):
         assert fp.is_file(), f"Brak pliku {fp}"
         p = packs[code]
         assert p["meta"]["code"] == code
-        for section in ("meta", "ui", "tips", "ocr_langs", "dialogs"):
+        for section in ("meta", "ui", "tips", "ocr_langs", "dialogs", "log"):
             assert section in p and isinstance(p[section], dict) and p[section]
             assert set(p[section].keys()) == set(ref[section].keys()), f"Rozbieżność kluczy {section} w {code}.json"
             for k, val in p[section].items():
@@ -1279,10 +1281,11 @@ def test_four_ui_languages_and_hud_tooltips_in_lang_dir(tmp_path, monkeypatch):
     ctrl.set_ui_lang("zh")
     ctrl2 = gp.ReaderController()
     assert ctrl2.ui_lang == "zh" and ctrl2.ui_lang_saved is True
+    komunikaty.set_language("pl")
 
 
 def test_windows_installer_silent_install_and_uninstall(tmp_path):
-    """Sprawdza pełny cykl instalacji i deinstalacji pakietu AC_AIOCR_Book_Reader_Setup_v2.2.0.exe w izolowanym folderze."""
+    """Sprawdza pełny cykl instalacji i deinstalacji pakietu AC_AIOCR_Book_Reader_Setup_v2.2.1.exe w izolowanym folderze."""
     import subprocess
     import sys
 
@@ -1331,3 +1334,41 @@ def test_windows_installer_silent_install_and_uninstall(tmp_path):
     assert not (target_dir / "lang").exists()
     assert not (target_dir / "tessdata").exists()
     assert user_doc.is_file() and user_doc.read_bytes() == b"USER_DATA"
+
+
+def test_log_messages_follow_the_window_language(tmp_path, monkeypatch):
+    """Każdy komunikat kom("...") ma tłumaczenie z tymi samymi polami, a dziennik jest w języku okna."""
+    import ast
+
+    import gui_pro as gp
+    from ui_assets import load_all_lang_packs
+
+    packs = load_all_lang_packs()
+    used = set()
+    for name in ("book_reader", "drugi_silnik", "gui_pro", "office_reader", "politico_bridge", "translator_bridge"):
+        tree = ast.parse(Path(br.__file__).with_name(f"{name}.py").read_text(encoding="utf-8"))
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "kom":
+                used.add(n.args[0].value)
+                assert {k.arg for k in n.keywords} == set(re.findall(r"{(\w+)}", n.args[0].value)), n.args[0].value
+    for code, p in packs.items():
+        assert set(p["log"]) == used, code
+        for k, v in p["log"].items():
+            assert sorted(re.findall(r"{\w+}", k)) == sorted(re.findall(r"{\w+}", v)), (code, k)
+
+    monkeypatch.setattr(br, "HERE", tmp_path)
+    monkeypatch.setattr(br, "CACHE", tmp_path / "_cache")
+    ctrl = gp.ReaderController()
+    src = tmp_path / "skan.pdf"
+    src.write_bytes(b"to nie jest PDF")
+    try:
+        for code, start, err in (("en", "Processing started", "ERROR"), ("ru", "Начата обработка", "ОШИБКА"), ("zh", "开始处理", "错误"), ("pl", "Start przetwarzania", "BŁĄD")):
+            ctrl.set_ui_lang(code)
+            ctrl.logs.clear()
+            ctrl._worker_batch([{"path": str(src), "name": src.name}], {"workers": 1})
+            text = "\n".join(ctrl.logs)
+            assert start in text and err in text
+            if code != "pl":
+                assert not re.search(r"[ąćęłńśźż]", text.replace(str(tmp_path), "")), text
+    finally:
+        komunikaty.set_language("pl")

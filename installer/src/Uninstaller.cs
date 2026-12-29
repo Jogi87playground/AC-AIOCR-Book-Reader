@@ -18,8 +18,8 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Aquarius Codex — AC AIOCR Book Reader Uninstaller")]
 [assembly: AssemblyCompany("Aquarius Codex")]
 [assembly: AssemblyProduct("AC AIOCR Book Reader")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.2.1.0")]
+[assembly: AssemblyFileVersion("2.2.1.0")]
 
 namespace AquariusCodex.Uninstaller
 {

@@ -49,8 +49,9 @@ import pymupdf
 
 import drugi_silnik as ds
 import translator_bridge as tb
+from komunikaty import kom
 
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 FROZEN = bool(getattr(sys, "frozen", False))
 BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 HERE = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
@@ -112,11 +113,11 @@ def available_languages() -> list[str]:
 def check_language(lang: str) -> Path:
     parts = [p.strip() for p in lang.split("+") if p.strip()]
     if not parts:
-        raise ReaderError("Nie podano języka odczytu.")
+        raise ReaderError(kom("Nie podano języka odczytu."))
     folder = resolve_tessdata(lang)
     for part in parts:
         if not (folder / f"{part}.traineddata").is_file():
-            raise ReaderError(f"Brak pliku języka {part}.traineddata w folderze tessdata.")
+            raise ReaderError(kom("Brak pliku języka {code}.traineddata w folderze tessdata.", code=part))
     return folder
 
 
@@ -1370,7 +1371,7 @@ def _write_atomic(path: Path, data: bytes) -> None:
             return
         except PermissionError:
             time.sleep(0.25 * (attempt + 1))
-    raise ReaderError(f"Nie mogę zapisać pliku {path.name}. Zamknij go w innym programie i spróbuj ponownie.")
+    raise ReaderError(kom("Nie mogę zapisać pliku {name}. Zamknij go w innym programie i spróbuj ponownie.", name=path.name))
 
 
 def _open(source: str | Path | bytes) -> pymupdf.Document:
@@ -1382,9 +1383,9 @@ def _open(source: str | Path | bytes) -> pymupdf.Document:
         if not doc.is_pdf:
             doc = pymupdf.open("pdf", doc.convert_to_pdf())
     except (RuntimeError, ValueError, OSError) as exc:
-        raise ReaderError(f"Nie mogę otworzyć pliku: {exc}") from exc
+        raise ReaderError(kom("Nie mogę otworzyć pliku: {exc}", exc=exc)) from exc
     if doc.needs_pass:
-        raise ReaderError("Plik jest zabezpieczony hasłem.")
+        raise ReaderError(kom("Plik jest zabezpieczony hasłem."))
     return doc
 
 
@@ -1522,7 +1523,7 @@ def vlm_crop_hint(
             hint = str(data["choices"][0]["message"]["content"]).strip()
             return {"ok": True, "hint": hint, "model": chosen_model, "api_url": chosen_base}
     except (urllib.error.URLError, TimeoutError, KeyError, ValueError, OSError) as exc:
-        return {"ok": False, "error": f"Brak połączenia z lokalnym modelem VLM w LM Studio ({chosen_base}): {exc}"}
+        return {"ok": False, "error": kom("Brak połączenia z lokalnym modelem VLM w LM Studio ({url}): {exc}", url=chosen_base, exc=exc)}
 
 
 def read_document(
@@ -1569,7 +1570,7 @@ def read_document(
 
     def tick(n: int) -> None:
         if stop and stop.is_set():
-            raise ReaderError("Przerwane. Przeczytane strony są zapamiętane.")
+            raise ReaderError(kom("Przerwane. Przeczytane strony są zapamiętane."))
         if progress:
             progress(n, total)
 
@@ -2514,7 +2515,7 @@ def parse_formats(raw: str | Sequence[str] | None) -> tuple[str, ...]:
             if "xlsx" not in out:
                 out.append("xlsx")
         else:
-            raise ReaderError(f"Nieznany format wyjściowy: {item}")
+            raise ReaderError(kom("Nieznany format wyjściowy: {name}", name=item))
     return tuple(out) or DEFAULT_FORMATS
 
 

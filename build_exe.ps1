@@ -43,7 +43,7 @@ if (-not $Py) {
 Write-Host "=== Interpreter budowania: $Py ===" -ForegroundColor Cyan
 
 Write-Host "[1/4] Kontrola skladni wszystkich modulow..." -ForegroundColor Cyan
-& $Py -m py_compile book_reader.py book_exporter.py drugi_silnik.py dodaj_silnik2.py office_reader.py politico_bridge.py translator_bridge.py ui_assets.py gui_pro.py okno.py launcher_exe.py make_icon.py
+& $Py -m py_compile book_reader.py book_exporter.py drugi_silnik.py komunikaty.py dodaj_silnik2.py office_reader.py politico_bridge.py translator_bridge.py ui_assets.py gui_pro.py okno.py launcher_exe.py make_icon.py
 if ($LASTEXITCODE -ne 0) { throw "Blad skladni Python!" }
 
 if (-not $SkipTests) {
@@ -75,6 +75,7 @@ Write-Host "[4/4] Budowanie lekkiego pliku AC_AIOCR_Book_Reader.exe..." -Foregro
     --hidden-import "book_reader" `
     --hidden-import "book_exporter" `
     --hidden-import "drugi_silnik" `
+    --hidden-import "komunikaty" `
     --hidden-import "argparse" `
     --hidden-import "contextlib" `
     --hidden-import "enum" `

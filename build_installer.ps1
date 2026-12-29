@@ -1,5 +1,5 @@
 ﻿# ==============================================================================
-# Budowanie natywnego instalatora Windows (64-bit) dla AC AIOCR Book Reader v2.2.0
+# Budowanie natywnego instalatora Windows (64-bit) dla AC AIOCR Book Reader v2.2.1
 # - Stylistyka HUD Aquarius Codex Pro + 4 wersje językowe (EN / PL / RU / ZH) i dymki
 # - Skróty: Pulpit, Menu Start, "Wyślij do" (PPM) + pełny Uninstall.exe w Windows
 # - Zero zewnętrznych zależności (kompilacja wbudowanym w Windows .NET csc.exe)
@@ -12,7 +12,7 @@ $ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
 Set-Location $Root
 
-$Version = "2.2.0"
+$Version = "2.2.1"
 $Csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $Csc)) {
     throw "Brak kompilatora systemowego .NET Framework 64-bit: $Csc"

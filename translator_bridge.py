@@ -22,6 +22,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from komunikaty import kom
+
 # ============================================================ MAPOWANIE JĘZYKÓW TESSERACT <-> ISO 639-1
 TESS_TO_ISO: dict[str, str] = {
     "pol": "pl",
@@ -150,7 +152,7 @@ def download_tessdata_lang(
     """
     clean = re.sub(r"[^a-z_]", "", (code or "").strip().lower())
     if not clean or clean not in DOWNLOADABLE_LANGS:
-        raise ValueError(f"Nieobsługiwany kod języka do pobrania: {code!r}. Dostępne: {', '.join(DOWNLOADABLE_LANGS)}")
+        raise ValueError(kom("Nieobsługiwany kod języka do pobrania: {code}. Dostępne: {codes}", code=repr(code), codes=", ".join(DOWNLOADABLE_LANGS)))
 
     dest_dir = Path(target_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -162,10 +164,10 @@ def download_tessdata_lang(
         with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
             data = resp.read()
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise RuntimeError(f"Nie udało się pobrać słownika {clean}.traineddata: {exc}") from exc
+        raise RuntimeError(kom("Nie udało się pobrać słownika {code}.traineddata: {exc}", code=clean, exc=exc)) from exc
 
     if len(data) < 64_000:
-        raise RuntimeError(f"Pobrany plik {clean}.traineddata jest niekompletny ({len(data)} B).")
+        raise RuntimeError(kom("Pobrany plik {code}.traineddata jest niekompletny ({n} B).", code=clean, n=len(data)))
 
     fd, tmp_str = tempfile.mkstemp(prefix=f"_{clean}_", suffix=".tmp", dir=str(dest_dir))
     tmp_path = Path(tmp_str)
@@ -353,13 +355,13 @@ def launch_book_translator(
     if pro_dir is None:
         return {
             "ok": False,
-            "error": "Nie znaleziono folderu AC PRO - Hybrid AI Book Translator obok programu.",
+            "error": kom("Nie znaleziono folderu AC PRO - Hybrid AI Book Translator obok programu."),
         }
     launcher = _resolve_pro_launcher(pro_dir)
     if launcher is None:
         return {
             "ok": False,
-            "error": f"W folderze {pro_dir} nie znaleziono pliku startowego gui_launcher.py ani .exe/.vbs.",
+            "error": kom("W folderze {dir} nie znaleziono pliku startowego gui_launcher.py ani .exe/.vbs.", dir=pro_dir),
         }
     cmd_base, label = launcher
     valid_files = [os.path.abspath(f) for f in (files or []) if f and os.path.isfile(f)]
@@ -371,7 +373,7 @@ def launch_book_translator(
         subprocess.Popen(cmd, cwd=str(pro_dir), env=env, creationflags=flags)
         return {"ok": True, "launched": label, "files": valid_files, "dir": str(pro_dir)}
     except OSError as exc:
-        return {"ok": False, "error": f"Nie udało się uruchomić Tłumacza: {exc}"}
+        return {"ok": False, "error": kom("Nie udało się uruchomić Tłumacza: {exc}", exc=exc)}
 
 
 def launch_aiocr_illustrations(
@@ -380,7 +382,7 @@ def launch_aiocr_illustrations(
     """Otwiera samodzielne okno AIOCR Translator (tłumaczenie napisów na wyodrębnionych ilustracjach)."""
     aiocr_dir = find_aiocr_translator_dir(custom_pro_path)
     if aiocr_dir is None:
-        return {"ok": False, "error": "Nie znaleziono modułu AIOCR Translator."}
+        return {"ok": False, "error": kom("Nie znaleziono modułu AIOCR Translator.")}
 
     pro_dir = aiocr_dir.parent
     gui_script = aiocr_dir / "image_text_GUI.py"
@@ -406,14 +408,14 @@ def launch_aiocr_illustrations(
         cmd = [sys.executable, str(gui_script)]
         label = str(gui_script)
     if cmd is None:
-        return {"ok": False, "error": f"Brak image_text_GUI.py w {aiocr_dir}."}
+        return {"ok": False, "error": kom("Brak image_text_GUI.py w {dir}.", dir=aiocr_dir)}
 
     flags = subprocess.CREATE_NO_WINDOW if (sys.platform == "win32" and cmd[0].lower().endswith("python.exe")) else 0
     try:
         subprocess.Popen(cmd, cwd=str(aiocr_dir), creationflags=flags)
         return {"ok": True, "launched": label, "dir": str(aiocr_dir)}
     except OSError as exc:
-        return {"ok": False, "error": f"Nie udało się uruchomić AIOCR Translator: {exc}"}
+        return {"ok": False, "error": kom("Nie udało się uruchomić AIOCR Translator: {exc}", exc=exc)}
 
 
 # ============================================================ OFFLINE'OWY SŁOWNIK POLSKI HUNSPELL (Z AIOCR v2.12.0)

@@ -1,11 +1,11 @@
 ; ==============================================================================
-; Alternatywny skrypt Inno Setup 6 dla AC AIOCR Book Reader v2.2.0
+; Alternatywny skrypt Inno Setup 6 dla AC AIOCR Book Reader v2.2.1
 ; Domyślny, natywny instalator budowany bez zewnętrznych narzędzi tworzy skrypt:
 ;   powershell -ExecutionPolicy Bypass -File .\build_installer.ps1
 ; ==============================================================================
 
 #define MyAppName "AC AIOCR Book Reader"
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.2.1"
 #define MyAppPublisher "Aquarius Codex"
 #define MyAppExeName "AC_AIOCR_Book_Reader.exe"
 
