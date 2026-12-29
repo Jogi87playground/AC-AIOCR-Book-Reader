@@ -932,7 +932,7 @@ function curPack() {
 }
 
 function fmtVars(str, vars) {
-  let out = String(str ?? "").replaceAll("__APP_VERSION__", APP_VERSION);
+  let out = String(str ?? "").replaceAll("__APP_" + "VERSION__", APP_VERSION);
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {
       out = out.replaceAll("{" + k + "}", String(v ?? ""));

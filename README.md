@@ -2,13 +2,17 @@
 
 **[PL](#polski) | [EN](#english) | [RU](#русский) | [中文](#中文)**
 
-Strona / Website: https://www.aquariuscodex.com
+Strona / Website: https://www.aquariuscodex.com/aiocr-book-reader/
 
 ## Polski
 
+![Okno programu po polsku](docs/screenshots/pl.jpg)
+
 Czyta skany książek i dokumentów (PDF i zdjęcia) i zamienia je na pliki do edycji lub tłumaczenia: Word, EPUB, HTML, Markdown, PDF, TXT i Excel. Odczyt odbywa się na Twoim komputerze, bez chmury. Interfejs jest po polsku, angielsku, rosyjsku i chińsku.
 
-**Uruchomienie (Windows, Python 3.12):** pobierz repozytorium i kliknij dwukrotnie `AC AIOCR Book Reader.bat`. Za pierwszym razem skrypt zainstaluje biblioteki. Słowniki polski i angielski są w folderze `tessdata`.
+**Gotowy program:** [instalator Windows na Chomikuj.pl](https://chomikuj.pl/dev.jogin87/AC+AIOCR+Book+Reader)
+
+**Uruchomienie z kodu (Windows, Python 3.12):** pobierz repozytorium i kliknij dwukrotnie `AC AIOCR Book Reader.bat`. Za pierwszym razem skrypt zainstaluje biblioteki. Słowniki polski i angielski są w folderze `tessdata`.
 
 **Drugi silnik (opcjonalnie):** `Dodaj drugi silnik.bat` pobiera PP-OCRv6, który sprawdza słowa odczytane przez Tesseract.
 
@@ -18,9 +22,13 @@ Pełny opis: [CZYTAJ.md](CZYTAJ.md)
 
 ## English
 
+![App window in English](docs/screenshots/en.jpg)
+
 Reads scanned books and documents (PDF and images) and turns them into files you can edit or translate: Word, EPUB, HTML, Markdown, PDF, TXT and Excel. Recognition runs on your computer, with no cloud. The interface is in English, Polish, Russian and Chinese.
 
-**Run it (Windows, Python 3.12):** download the repository and double-click `AC AIOCR Book Reader.bat`. The first run installs the libraries. Polish and English dictionaries are in `tessdata`.
+**Ready-made app:** [Windows installer on Chomikuj.pl](https://chomikuj.pl/dev.jogin87/AC+AIOCR+Book+Reader)
+
+**Run from source (Windows, Python 3.12):** download the repository and double-click `AC AIOCR Book Reader.bat`. The first run installs the libraries. Polish and English dictionaries are in `tessdata`.
 
 **Second engine (optional):** `Dodaj drugi silnik.bat` downloads PP-OCRv6, which cross-checks the words read by Tesseract.
 
@@ -28,9 +36,13 @@ Reads scanned books and documents (PDF and images) and turns them into files you
 
 ## Русский
 
+![Окно программы на русском](docs/screenshots/ru.jpg)
+
 Читает сканы книг и документов (PDF и изображения) и превращает их в Word, EPUB, HTML, Markdown, PDF, TXT и Excel. Распознавание идёт на вашем компьютере, без облака. **Запуск (Windows, Python 3.12):** дважды щёлкните `AC AIOCR Book Reader.bat`.
 
 ## 中文
+
+![中文界面](docs/screenshots/zh.jpg)
 
 读取扫描的图书和文档（PDF 与图片），转换为 Word、EPUB、HTML、Markdown、PDF、TXT 和 Excel。识别在本机完成，无需云端。**运行（Windows，Python 3.12）：** 双击 `AC AIOCR Book Reader.bat`。
 
