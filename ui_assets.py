@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Michał Chałupczak (@jogin87)
+# Kod źródłowy / Source: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader
 """
 AC AIOCR Book Reader v2.2 — Szablon HTML5 / CSS3 / JS w futurystycznym stylu HUD Aquarius Codex Pro
 z pełną obsługą 4 wersji językowych (EN, PL, RU, ZH) i opisów w szklanych dymkach HUD ładowanych z katalogu lang/.
@@ -476,7 +479,7 @@ HTML_UI_TEMPLATE = r"""<!DOCTYPE html>
       <div class="dropdown">
         <div onclick="openInfoModal('guide')" data-i18n="menu_guide" data-i18n-tip="tip_menu_guide">📘 Instrukcja i tryby pracy</div>
         <div onclick="switchTab('plan')" data-i18n="menu_plan" data-i18n-tip="tip_tab_plan">🗺️ Plan rozbudowy v2.2</div>
-        <div onclick="openInfoModal('license')" data-i18n="menu_license" data-i18n-tip="tip_menu_license">📜 Licencje (PyMuPDF / Tesseract)</div>
+        <div onclick="openInfoModal('license')" data-i18n="menu_license" data-i18n-tip="tip_menu_license">📜 Licencja i kod źródłowy (AGPL-3.0)</div>
       </div>
     </div>
     <div class="menu-item" data-i18n-tip="tip_lang_switch">

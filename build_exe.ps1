@@ -69,6 +69,9 @@ Write-Host "[4/4] Budowanie lekkiego pliku AC_AIOCR_Book_Reader.exe..." -Foregro
     --add-data "tessdata\pol.traineddata;tessdata" `
     --add-data "tessdata\eng.traineddata;tessdata" `
     --add-data "lang\*.json;lang" `
+    --add-data "LICENSE;." `
+    --add-data "THIRD_PARTY_LICENSES.md;." `
+    --add-data "licenses\*.txt;licenses" `
     --hidden-import "book_reader" `
     --hidden-import "book_exporter" `
     --hidden-import "drugi_silnik" `

@@ -43,6 +43,14 @@ python -m pytest -q
 
 ## Składniki / Third-party components
 
-PyMuPDF (AGPL-3.0), Tesseract `tessdata` (Apache 2.0), NumPy (BSD), PP-OCRv6 / RapidOCR (Apache 2.0), ONNX Runtime (MIT).
+Szczegóły / Details: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+
+## Licencja / License
+
+Copyright (C) 2026 Michał Chałupczak (@jogin87)
+
+**PL:** Program jest wolnym oprogramowaniem na licencji **GNU AGPL-3.0** ([LICENSE](LICENSE)). Możesz go używać, zmieniać i rozpowszechniać, także komercyjnie. Jeśli przekazujesz komuś program lub zmienioną wersję albo udostępniasz zmienioną wersję przez sieć, musisz dać odbiorcom kod źródłowy na tej samej licencji. Program jest bez gwarancji.
+
+**EN:** This is free software under the **GNU AGPL-3.0** ([LICENSE](LICENSE)). You may use, change and share it, also commercially. If you pass on the program or a modified version, or offer a modified version over a network, you must give its users the source code under the same license. There is no warranty.
 
 Kontakt / Contact: contact@aquariuscodex.com

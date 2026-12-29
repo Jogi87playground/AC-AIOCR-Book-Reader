@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Michał Chałupczak (@jogin87)
+# Kod źródłowy / Source: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader
 """
 AC AIOCR Book Reader v2.2 — Most do edycji i dalszego tłumaczenia książek (AC PRO - Hybrid AI Book Translator
 oraz wbudowany AIOCR Translator), katalog języków Tesseract OCR i offline'owy słownik podpowiedzi PL (z AIOCR v2.12).

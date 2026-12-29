@@ -49,6 +49,10 @@ Copy-Item $ExeSource (Join-Path $PackDir "AC_AIOCR_Book_Reader.exe") -Force
 # 2. Slowniki jezykowe tessdata oraz wersje jezykowe interfejsu lang/ obok EXE
 Copy-Item (Join-Path $Root "tessdata\*.traineddata") (Join-Path $PackDir "tessdata") -Force
 Copy-Item (Join-Path $Root "lang\*.json") (Join-Path $PackDir "lang") -Force
+# Licencja AGPL-3.0 i licencje skladnikow musza byc w kazdej paczce
+foreach ($f in @("LICENSE", "THIRD_PARTY_LICENSES.md")) { Copy-Item (Join-Path $Root $f) (Join-Path $PackDir $f) -Force }
+New-Item -ItemType Directory -Path (Join-Path $PackDir "licenses") -Force | Out-Null
+Copy-Item (Join-Path $Root "licenses\*.txt") (Join-Path $PackDir "licenses") -Force
 
 # 3. Moduly Python dla bezposredniego, szybkiego importu z Aquarius Codex Politico / AC PRO
 foreach ($mod in @("book_reader.py", "book_exporter.py", "drugi_silnik.py", "office_reader.py", "politico_bridge.py", "translator_bridge.py", "PLAN_ROZBUDOWY.md", "CZYTAJ.md")) {

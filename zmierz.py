@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Michał Chałupczak (@jogin87)
+# Kod źródłowy / Source: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader
 """
 Miernik jakosci odczytu AC AIOCR Book Reader.
 

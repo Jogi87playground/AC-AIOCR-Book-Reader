@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Michał Chałupczak (@jogin87)
+# Kod źródłowy / Source: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader
 """
 Drugi, niezalezny silnik OCR: PP-OCRv6 (Apache 2.0) przez onnxruntime. Lokalnie, bez internetu.
 

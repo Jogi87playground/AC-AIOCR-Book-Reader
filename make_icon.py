@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Michał Chałupczak (@jogin87)
+# Kod źródłowy / Source: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader
 """Generuje wielorozdzielcza ikone Windows .ico (16..256 px) z wektorowego emblematu SVG przy pomocy PyMuPDF."""
 
 from __future__ import annotations

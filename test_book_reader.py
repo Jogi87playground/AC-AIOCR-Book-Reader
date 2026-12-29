@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Michał Chałupczak (@jogin87)
+# Kod źródłowy / Source: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader
 import io
 import json
 import re
@@ -1276,3 +1279,55 @@ def test_four_ui_languages_and_hud_tooltips_in_lang_dir(tmp_path, monkeypatch):
     ctrl.set_ui_lang("zh")
     ctrl2 = gp.ReaderController()
     assert ctrl2.ui_lang == "zh" and ctrl2.ui_lang_saved is True
+
+
+def test_windows_installer_silent_install_and_uninstall(tmp_path):
+    """Sprawdza pełny cykl instalacji i deinstalacji pakietu AC_AIOCR_Book_Reader_Setup_v2.2.0.exe w izolowanym folderze."""
+    import subprocess
+    import sys
+
+    if sys.platform != "win32":
+        pytest.skip("Test instalatora Windows dotyczy wyłącznie platformy win32")
+
+    setup_exe = br.HERE / "installer" / f"AC_AIOCR_Book_Reader_Setup_v{br.VERSION}.exe"
+    assert setup_exe.is_file(), f"Brak zbudowanego instalatora: {setup_exe}"
+
+    target_dir = tmp_path / "InstalledApp"
+    rc_inst = subprocess.run(
+        [
+            str(setup_exe),
+            "/S",
+            f"/DIR={target_dir}",
+            "/LANG=ru",
+            "/NO-SHORTCUTS",
+            "/NO-REGISTRY",
+            "/NO-LAUNCH",
+        ],
+        check=False,
+        timeout=90,
+    ).returncode
+    assert rc_inst == 0
+
+    assert (target_dir / "AC_AIOCR_Book_Reader.exe").is_file()
+    assert (target_dir / "Uninstall.exe").is_file()
+    for code in ("en", "pl", "ru", "zh"):
+        assert (target_dir / "lang" / f"{code}.json").is_file()
+    for tess in ("pol.traineddata", "eng.traineddata"):
+        assert (target_dir / "tessdata" / tess).is_file()
+    saved_lang = json.loads((target_dir / "_cache" / "ui_lang.json").read_text(encoding="utf-8"))
+    assert saved_lang == {"lang": "ru"}
+
+    # Plik użytkownika w folderze Wyniki musi przetrwać deinstalację
+    user_doc = target_dir / "Wyniki" / "moja_ksiazka.docx"
+    user_doc.write_bytes(b"USER_DATA")
+
+    rc_uninst = subprocess.run(
+        [str(target_dir / "Uninstall.exe"), "/S", "/NO-REGISTRY"],
+        check=False,
+        timeout=45,
+    ).returncode
+    assert rc_uninst == 0
+    assert not (target_dir / "AC_AIOCR_Book_Reader.exe").exists()
+    assert not (target_dir / "lang").exists()
+    assert not (target_dir / "tessdata").exists()
+    assert user_doc.is_file() and user_doc.read_bytes() == b"USER_DATA"

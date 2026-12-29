@@ -2,7 +2,8 @@
 
 Lokalny czytnik skanów dokumentów i książek (PDF oraz zdjęcia `.png`, `.jpg`, `.tif`, `.bmp`, `.webp`) konwertujący zeskanowane PDF-y na **pliki w pełni edytowalne i gotowe do dalszego tłumaczenia na inne języki** (**Word `.docx`**, **EPUB 3 `.epub`**, **HTML5 `.html`**, **Markdown `.md`**, **PDF**, **TXT**, **Excel `.xlsx`**). Posiada futurystyczny interfejs HUD w stylu **Aquarius Codex Pro** z **4 wersjami językowymi (`en`, `pl`, `ru`, `zh`) oraz opisami w szklanych dymkach HUD** ładowanymi z katalogu `lang/`, bezpośredni most do **AC PRO - Hybrid AI Book Translator** (oraz wbudowanego **AIOCR Translator**) i dwukierunkową integrację z **Aquarius Codex Politico**. Działa w 100% na tym komputerze — bez chmury i bez halucynacji modelu językowego.
 
-## Uruchomienie
+## Uruchomienie i instalacja
+- **Instalator Windows 10/11 (`installer\AC_AIOCR_Book_Reader_Setup_v2.2.0.exe`):** graficzny instalator HUD w 4 językach (`EN`, `PL`, `RU`, `ZH`) z opisami w dymkach, tworzeniem skrótów na Pulpicie, w Menu Start i w menu kontekstowym **„Wyślij do”** oraz rejestracją deinstalatora `Uninstall.exe` w systemie Windows (budowany skryptem `build_installer.ps1`, obsługuje też tryb cichy `/S /DIR="..." /LANG=pl`).
 - **Wersja Portable / EXE (bez instalacji Pythona):** uruchom `AC_AIOCR_Book_Reader.exe` (możesz też przeciągnąć pliki bezpośrednio na ikonę `.exe`).
 - **Ze źródeł:** uruchom `AC AIOCR Book Reader.bat` lub `python okno.py`.
 - **Wiersz poleceń (CLI):**
@@ -41,3 +42,6 @@ Lokalny czytnik skanów dokumentów i książek (PDF oraz zdjęcia `.png`, `.jpg
 
 Szczegółowa architektura i mapa rozwoju: `PLAN_ROZBUDOWY.md`.
 Odczyt: Tesseract wbudowany w PyMuPDF (AGPL-3.0), słowniki `tessdata` (Apache 2.0), PP-OCRv6 z pakietu RapidOCR (Apache 2.0), ONNX Runtime (MIT), słownik polski `sjp.pl` (Apache 2.0), obliczenia NumPy (BSD).
+
+## Licencja
+Copyright (C) 2026 Michał Chałupczak (@jogin87). Program jest na licencji GNU AGPL-3.0 (plik `LICENSE`). Kod źródłowy: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader

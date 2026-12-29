@@ -19,3 +19,4 @@ test/
 zadania/
 *.db
 .env
+installer/*.exe

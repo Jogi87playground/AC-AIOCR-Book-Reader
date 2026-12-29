@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Michał Chałupczak (@jogin87)
+# Kod źródłowy / Source: https://github.com/Jogi87playground/AC-AIOCR-Book-Reader
 """Pobiera drugi silnik OCR do folderu silnik2. Potrzebny jest internet, tylko ten jeden raz. Dokumenty nigdzie nie sa wysylane."""
 
 from __future__ import annotations
