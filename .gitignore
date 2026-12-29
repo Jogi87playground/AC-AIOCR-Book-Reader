@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# wyniki budowania i duże pliki
+build/
+dist/
+portable/
+silnik2/
+*.exe
+*.zip
+AC_AIOCR_Book_Reader.spec
+# dane robocze: czytane dokumenty, pamięć podręczna, dzienniki
+_cache/
+_stare/
+logs/
+Wyniki/
+test/
+zadania/
+*.db
+.env

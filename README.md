@@ -1,0 +1,48 @@
+# AC AIOCR Book Reader
+
+**[PL](#polski) | [EN](#english) | [RU](#русский) | [中文](#中文)**
+
+Strona / Website: https://www.aquariuscodex.com
+
+## Polski
+
+Czyta skany książek i dokumentów (PDF i zdjęcia) i zamienia je na pliki do edycji lub tłumaczenia: Word, EPUB, HTML, Markdown, PDF, TXT i Excel. Odczyt odbywa się na Twoim komputerze, bez chmury. Interfejs jest po polsku, angielsku, rosyjsku i chińsku.
+
+**Uruchomienie (Windows, Python 3.12):** pobierz repozytorium i kliknij dwukrotnie `AC AIOCR Book Reader.bat`. Za pierwszym razem skrypt zainstaluje biblioteki. Słowniki polski i angielski są w folderze `tessdata`.
+
+**Drugi silnik (opcjonalnie):** `Dodaj drugi silnik.bat` pobiera PP-OCRv6, który sprawdza słowa odczytane przez Tesseract.
+
+**Wiersz poleceń:** `python book_reader.py skan.pdf --do-tlumaczenia`
+
+Pełny opis: [CZYTAJ.md](CZYTAJ.md)
+
+## English
+
+Reads scanned books and documents (PDF and images) and turns them into files you can edit or translate: Word, EPUB, HTML, Markdown, PDF, TXT and Excel. Recognition runs on your computer, with no cloud. The interface is in English, Polish, Russian and Chinese.
+
+**Run it (Windows, Python 3.12):** download the repository and double-click `AC AIOCR Book Reader.bat`. The first run installs the libraries. Polish and English dictionaries are in `tessdata`.
+
+**Second engine (optional):** `Dodaj drugi silnik.bat` downloads PP-OCRv6, which cross-checks the words read by Tesseract.
+
+**Command line:** `python book_reader.py scan.pdf --jezyk eng --do-tlumaczenia`
+
+## Русский
+
+Читает сканы книг и документов (PDF и изображения) и превращает их в Word, EPUB, HTML, Markdown, PDF, TXT и Excel. Распознавание идёт на вашем компьютере, без облака. **Запуск (Windows, Python 3.12):** дважды щёлкните `AC AIOCR Book Reader.bat`.
+
+## 中文
+
+读取扫描的图书和文档（PDF 与图片），转换为 Word、EPUB、HTML、Markdown、PDF、TXT 和 Excel。识别在本机完成，无需云端。**运行（Windows，Python 3.12）：** 双击 `AC AIOCR Book Reader.bat`。
+
+## Testy / Tests
+
+```
+pip install -r requirements.txt pytest
+python -m pytest -q
+```
+
+## Składniki / Third-party components
+
+PyMuPDF (AGPL-3.0), Tesseract `tessdata` (Apache 2.0), NumPy (BSD), PP-OCRv6 / RapidOCR (Apache 2.0), ONNX Runtime (MIT).
+
+Kontakt / Contact: contact@aquariuscodex.com
